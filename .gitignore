@@ -7,6 +7,9 @@
 Thumbs.db
 desktop.ini
 
+# Office temporary lock files
+~$*
+
 # IDEs & Editors
 .vscode/
 .idea/
@@ -45,6 +48,10 @@ env/
 .pytest-tmp/
 pytest-cache-files-*/
 .artifact-csv-check/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
 .coverage
 htmlcov/
 *.log
@@ -57,3 +64,6 @@ artifacts/*
 *.ckpt
 *.checkpoint
 *.onnx
+
+# Local reports, slides, and working outputs (kept locally, not pushed)
+output/

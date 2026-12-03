@@ -78,9 +78,13 @@ export function ProductEditorView({ productId }: { productId?: string }) {
     setBrand(next.brand ?? ""); setDescription(next.description ?? "");
     setCategory(next.category_id);
   }
+  function selectModel(nextModel: ClassifierModelId) {
+    setModel(nextModel);
+    setClassification(null);
+  }
   function selectImage(file: File | null) {
     setError(null);
-    if (!file) { setImageFile(null); return; }
+    if (!file) { setImageFile(null); setClassification(null); return; }
     if (!new Set(["image/jpeg", "image/png", "image/webp"]).has(file.type)) {
       setError("Ảnh sản phẩm chỉ hỗ trợ JPEG, PNG hoặc WebP."); return;
     }
@@ -159,7 +163,7 @@ export function ProductEditorView({ productId }: { productId?: string }) {
     {messages}
     <div className="admin-create-grid">
       <ProductForm name={name} slug={slug} brand={brand} description={description} category={category} busy={busy} locked={false} submitLabel="Tạo sản phẩm draft" onName={setName} onSlug={setSlug} onBrand={setBrand} onDescription={setDescription} onCategory={setCategory} onSubmit={save} />
-      <aside className="admin-card admin-ai-card"><div className="admin-card-heading"><span className="admin-card-icon">IMG</span><div><h2>Ảnh sản phẩm & AI</h2><p>Ảnh đã chọn sẽ được lưu làm ảnh chính của bản nháp</p></div></div>{imagePreviewUrl ? <div className="admin-create-image-preview"><img src={imagePreviewUrl} alt="Ảnh sản phẩm đã chọn" /* eslint-disable-line @next/next/no-img-element */ /><button className="text-button danger" type="button" onClick={() => selectImage(null)}>Bỏ ảnh</button></div> : <div className="admin-create-image-empty"><span aria-hidden="true">＋</span><strong>Chọn ảnh sản phẩm</strong><small>JPEG, PNG hoặc WebP · tối đa 6 MiB</small></div>}<label className="admin-file">Chọn hoặc thay ảnh<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => selectImage(event.target.files?.[0] ?? null)} /></label><ClassifierModelSelect classifiers={classifiers} value={model} loading={false} disabled={busy} onChange={setModel} /><button className="button button-dark button-block" type="button" disabled={busy || !imageFile || model === "none"} onClick={predict}>Dùng AI gợi ý danh mục</button>{classification ? <ClassificationResults data={classification} selectedCategory={category} onSelectCategory={(id) => setCategory(id as CategoryId)} /> : <div className="admin-ai-empty"><strong>AI là tùy chọn</strong><span>Bạn vẫn có thể chọn category thủ công và tạo sản phẩm cùng ảnh đã chọn.</span></div>}</aside>
+      <aside className="admin-card admin-ai-card"><div className="admin-card-heading"><span className="admin-card-icon">IMG</span><div><h2>Ảnh sản phẩm & AI</h2><p>Ảnh đã chọn sẽ được lưu làm ảnh chính của bản nháp</p></div></div>{imagePreviewUrl ? <div className="admin-create-image-preview"><img src={imagePreviewUrl} alt="Ảnh sản phẩm đã chọn" /* eslint-disable-line @next/next/no-img-element */ /><button className="text-button danger" type="button" disabled={busy} onClick={() => selectImage(null)}>Bỏ ảnh</button></div> : <div className="admin-create-image-empty"><span aria-hidden="true">＋</span><strong>Chọn ảnh sản phẩm</strong><small>JPEG, PNG hoặc WebP · tối đa 6 MiB</small></div>}<label className="admin-file">Chọn hoặc thay ảnh<input type="file" disabled={busy} accept="image/jpeg,image/png,image/webp" onChange={(event) => selectImage(event.target.files?.[0] ?? null)} /></label><ClassifierModelSelect classifiers={classifiers} value={model} loading={false} disabled={busy} onChange={selectModel} /><button className="button button-dark button-block" type="button" disabled={busy || !imageFile || model === "none"} onClick={predict}>Dùng AI gợi ý danh mục</button>{classification ? <ClassificationResults data={classification} selectedCategory={category} onSelectCategory={(id) => setCategory(id as CategoryId)} /> : <div className="admin-ai-empty"><strong>AI là tùy chọn</strong><span>Bạn vẫn có thể chọn category thủ công và tạo sản phẩm cùng ảnh đã chọn.</span></div>}</aside>
     </div>
   </div>;
 

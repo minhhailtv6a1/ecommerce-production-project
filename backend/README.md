@@ -199,8 +199,8 @@ Available URLs:
 - Checkout COD: `POST http://127.0.0.1:8000/api/v1/orders`
 - Order history: `GET http://127.0.0.1:8000/api/v1/orders`
 - Order detail: `GET http://127.0.0.1:8000/api/v1/orders/{order_id}`
-- Transitional classifier capabilities: `GET http://127.0.0.1:8000/api/v1/image-search/classifiers`
-- Transitional image classification: `POST http://127.0.0.1:8000/api/v1/image-search/classify`
+- Admin classifier capabilities: `GET http://127.0.0.1:8000/api/v1/admin/classifiers`
+- Admin image classification: `POST http://127.0.0.1:8000/api/v1/admin/classification/predict`
 - Visual product search: `POST http://127.0.0.1:8000/api/v1/image-search/search`
 - OpenAPI documentation: `http://127.0.0.1:8000/docs`
 
@@ -262,9 +262,12 @@ validates encoded content before CLIP inference, deduplicates matches by
 similarity ranking. The response includes `retrieval_time_ms`, measured on the
 server across CLIP embedding, Pinecone retrieval, and product hydration.
 
-Admin-only classifier capabilities report AlexNet as available when its versioned
-manifest and checkpoint pass validation. ResNet50 and ViT remain visible as
-unavailable until their own verified artifacts are supplied. `GET
+Admin-only classifier capabilities report AlexNet, ResNet50 and ViT as available
+when their respective versioned manifests and checkpoints pass validation. From
+`backend/`, run `python -m scripts.prepare_classifier_artifacts` to package the
+two training exports under `artifacts/models/`, then restart the API. When adding
+an adapter to a running Compose project, run `docker compose up -d --build --no-deps backend`
+from the project root to include the new Python code in the backend image. `GET
 /api/v1/admin/classifiers` and `POST /api/v1/admin/classification/predict` both
 require an active admin Bearer token. Prediction accepts multipart fields `image`,
 `model_id`, and optional `top_k` (default 5, maximum 10). It
@@ -317,8 +320,6 @@ Pytest discovery is limited to `tests/`, and its cache provider is disabled so t
 
 ## Not implemented yet
 
-- ResNet50 classification adapter and artifact
-- ViT classification adapter and artifact
 - Golden preprocessing fixtures exported from each training pipeline
 - Comparative top-5 accuracy, macro-F1, calibration, and retrieval-recall benchmark
 - Deployment-level rate limiting for inference requests

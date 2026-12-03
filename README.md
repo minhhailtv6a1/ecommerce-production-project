@@ -7,7 +7,7 @@ Dự án thương mại điện tử gồm:
 - **Database và Storage:** Supabase.
 - **Vector database:** Pinecone.
 - **Tìm kiếm bằng ảnh:** OpenCLIP ViT-B-32.
-- **Gợi ý danh mục cho admin:** mô hình phân loại AlexNet; ResNet50 và ViT chỉ sử dụng khi có artifact tương ứng.
+- **Gợi ý danh mục cho admin:** chọn AlexNet, ResNet50 hoặc ViT để xem 5 danh mục dự đoán từ ảnh sản phẩm.
 
 ## 1. Yêu cầu môi trường
 
@@ -105,15 +105,26 @@ Không thêm database password, JWT secret, Pinecone key hoặc Supabase secret 
 
 ## 4. Chuẩn bị model phân loại
 
-Luồng tìm kiếm ảnh của khách hàng sử dụng OpenCLIP và không cần checkpoint AlexNet. Chức năng AI gợi ý danh mục trong trang admin cần hai file:
+Trang tạo sản phẩm đọc các model từ `backend/artifacts/classifiers/<model_id>/1.0.0/`. Mỗi thư mục có `manifest.json` và `model.pth`. Để chuẩn bị ResNet50 và ViT trên máy mới, nhận các file huấn luyện từ nhóm và đặt theo cấu trúc sau:
 
 ```text
-backend/artifacts/classifiers/alexnet/1.0.0/
-├── manifest.json
-└── model.pth
+backend/artifacts/models/
+├── resnet50/
+│   ├── manifest.json
+│   └── model.pth
+└── Model-ViT/
+    └── run_best.pt
 ```
 
-Các artifact lớn nằm trong `.gitignore`, vì vậy thành viên mới cần nhận checkpoint riêng và đặt đúng đường dẫn trên. Nếu chưa có checkpoint, các chức năng catalog thông thường vẫn chạy nhưng AlexNet sẽ không khả dụng.
+Trong thư mục `backend/`, dùng môi trường Python của project và chạy `python -m scripts.prepare_classifier_artifacts` một lần. Cũng có thể nhận trực tiếp các thư mục model đã đóng gói từ nhóm vì artifact nằm trong `.gitignore`.
+
+Docker Compose mount các checkpoint từ máy host, còn code nạp model nằm trong image backend. Nếu dự án đang chạy bằng Docker và vừa thêm adapter, chạy lệnh sau từ thư mục gốc để cập nhật riêng backend:
+
+```bash
+docker compose up -d --build --no-deps backend
+```
+
+Nếu chỉ thay checkpoint cho adapter đã có trong image, chạy `docker compose restart backend` để registry đọc lại artifact. Đăng nhập admin, vào **Thêm sản phẩm**, chọn ảnh và model rồi bấm **Dùng AI gợi ý danh mục**. Có thể giữ nguyên ảnh để đổi model và dự đoán lần nữa.
 
 ## 5. Build và chạy bằng Docker Compose
 
@@ -256,4 +267,6 @@ docker compose config --quiet
 - Backend: [`backend/README.md`](backend/README.md)
 - Frontend: [`frontend/README.md`](frontend/README.md)
 - Các script vận hành: [`backend/scripts/README.md`](backend/scripts/README.md)
-- Kế hoạch migration admin/classification: [`ADMIN_CATALOG_CLASSIFICATION_MIGRATION_PLAN.md`](ADMIN_CATALOG_CLASSIFICATION_MIGRATION_PLAN.md)
+- Kế hoạch migration admin/classification: [`docs/ADMIN_CATALOG_CLASSIFICATION_MIGRATION_PLAN.md`](docs/ADMIN_CATALOG_CLASSIFICATION_MIGRATION_PLAN.md)
+- Kế hoạch tích hợp ResNet50 & ViT: [`docs/RESNET50_VIT_INTEGRATION_PLAN.md`](docs/RESNET50_VIT_INTEGRATION_PLAN.md)
+- Kiến trúc AWS: [`docs/aws_architecture.md`](docs/aws_architecture.md)
