@@ -6,6 +6,7 @@ from time import perf_counter
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
 from app.api.dependencies import get_image_search_resources, get_product_service
@@ -106,20 +107,26 @@ async def search_products_by_image(
 
     try:
         retrieval_started_at = perf_counter()
-        embedder, searcher, vector_field = get_image_search_resources()
-        matches = search_similar_image_bytes(
-            content=content,
-            embedder=embedder,
-            searcher=searcher,
-            vector_field=vector_field,
-            top_k=settings.image_search_top_k,
-            category_ids=(),
-        )
-        search_response = hydrate_visual_search_matches(
-            matches,
-            product_service=product_service,
-            limit=requested_limit,
-        )
+
+        def _search_and_hydrate():  # type: ignore[no-untyped-def]
+            # CLIP embedding, Pinecone and Postgres calls are blocking; keep them
+            # off the event loop so health checks and other requests stay responsive.
+            embedder, searcher, vector_field = get_image_search_resources()
+            matches = search_similar_image_bytes(
+                content=content,
+                embedder=embedder,
+                searcher=searcher,
+                vector_field=vector_field,
+                top_k=settings.image_search_top_k,
+                category_ids=(),
+            )
+            return hydrate_visual_search_matches(
+                matches,
+                product_service=product_service,
+                limit=requested_limit,
+            )
+
+        search_response = await run_in_threadpool(_search_and_hydrate)
         retrieval_time_ms = round(
             (perf_counter() - retrieval_started_at) * 1000,
             2,

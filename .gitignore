@@ -7,6 +7,12 @@
 Thumbs.db
 desktop.ini
 
+# Temporary files, editor backups and Office locks
+*.tmp
+*.temp
+*~
+~$*
+
 # IDEs & Editors
 .vscode/
 .idea/
@@ -45,6 +51,10 @@ env/
 .pytest-tmp/
 pytest-cache-files-*/
 .artifact-csv-check/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
 .coverage
 htmlcov/
 *.log
@@ -57,3 +67,21 @@ artifacts/*
 *.ckpt
 *.checkpoint
 *.onnx
+
+# Local reports, slides, and working outputs (kept locally, not pushed)
+output/
+
+# AWS deployment local config (real keys); keep only the example
+deploy/aws/aws.env
+*.pem
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json

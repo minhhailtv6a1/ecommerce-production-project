@@ -116,10 +116,7 @@ khỏi state frontend; backend không có token revocation.
     server, upload và network, nhưng không đại diện cho thời gian render hoàn tất.
   - Tối đa 50 kết quả được phân trang ở frontend, 20 sản phẩm mỗi trang. Chuyển
     trang không chạy lại embedding hoặc truy vấn Pinecone.
-- `GET /image-search/classifiers` và `POST /image-search/classify` còn tồn tại tạm
-  thời ở backend trong giai đoạn chuyển đổi, nhưng storefront không gọi hai endpoint
-  này. Component dropdown/kết quả đã được chuyển sang boundary admin để tái sử dụng
-  khi RBAC và admin catalog hoàn thành.
+- Form tạo sản phẩm của admin gọi `GET /admin/classifiers` và `POST /admin/classification/predict`.
 - `POST /auth/register`
 - `POST /auth/login`
 - `GET /auth/me`
@@ -156,8 +153,8 @@ list/filter product, tạo/sửa draft, gợi ý category top-5, quản lý vari
 publish/archive/restore. Customer chỉ nhận màn hình không đủ quyền; backend
 `require_admin` vẫn là lớp authorization có thẩm quyền.
 
-Classifier chỉ được gọi qua namespace `/api/v1/admin` với Bearer token. Hiện chỉ
-AlexNet có artifact thật; ResNet50 và ViT vẫn hiển thị unavailable. Token tiếp tục
+Form tạo sản phẩm gọi classifier qua namespace `/api/v1/admin` với Bearer token.
+Bộ chọn bật AlexNet, ResNet50 và ViT theo trạng thái khả dụng do backend trả về. Token
 được giữ trong memory theo quyết định MVP, nên reload trang admin yêu cầu đăng nhập lại.
 
 ## Error handling
@@ -193,7 +190,7 @@ src/
 │   ├── auth/                    # In-memory auth provider
 │   ├── home/                    # Home integration view
 │   ├── products/                # Catalog/detail behavior
-│   ├── admin/classification/    # UI classifier dành cho admin catalog tương lai
+│   ├── admin/classification/    # Bộ chọn model và kết quả gợi ý danh mục
 │   └── visual-search/           # Customer RAG thuần và upload validation
 ├── lib/
 │   ├── api/                     # HTTP client, parser và endpoint adapters
@@ -206,8 +203,7 @@ src/
 
 - Checkout chỉ hỗ trợ COD; chưa có online payment, voucher, phí vận chuyển hoặc automatic fulfilment.
 - Backend chưa có idempotency key cho `POST /orders`; frontend chặn submit lặp trong phiên và xử lý lỗi mạng theo trạng thái không xác định.
-- Hiện chỉ AlexNet có artifact thật; ResNet50 và ViT chưa có artifact. Storefront
-  không tải classifier; các model này sẽ được dùng trong admin catalog ở phase sau.
+- Bộ chọn classifier nằm ở form tạo sản phẩm của admin.
 - Không có refresh token, backend logout/revocation, forgot password hoặc email verification.
 - Token không được persist; reload trang kết thúc phiên.
 - Client validation kiểm tra MIME và kích thước encoded. Backend vẫn là nguồn kiểm tra có thẩm quyền cho nội dung ảnh và pixel limit.
@@ -219,5 +215,5 @@ src/
 
 `BE_requirements.md` mô tả một giai đoạn cũ khi catalog và visual-search REST API
 chưa hoàn thành. Source route/schema hiện tại trong `backend/app/` và OpenAPI là
-nguồn sự thật cho integration này. Customer frontend hiện chỉ dùng visual retrieval;
-classification được giữ lại cho module admin catalog tương lai.
+nguồn sự thật cho integration này. Khách hàng tìm sản phẩm bằng visual search.
+Admin dùng classifier để gợi ý danh mục khi tạo sản phẩm.

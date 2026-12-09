@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="lumi-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ec6a3d" />
+      <stop offset="55%" stop-color="#e45d2f" />
+      <stop offset="100%" stop-color="#bd3f18" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lumi-bg)" />
+  <path
+    d="M19 15.5C19 14.12 20.12 13 21.5 13H26.5C27.88 13 29 14.12 29 15.5V41H44.5C45.88 41 47 42.12 47 43.5V48.5C47 49.88 45.88 51 44.5 51H23.5C21.01 51 19 48.99 19 46.5V15.5Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M44 13.5L45.7 18.3L50.5 20L45.7 21.7L44 26.5L42.3 21.7L37.5 20L42.3 18.3L44 13.5Z"
+    fill="#FFF0E8"
+  />
+</svg>
