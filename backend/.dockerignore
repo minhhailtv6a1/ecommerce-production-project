@@ -37,13 +37,10 @@ Thumbs.db
 .idea
 .vscode
 
-# Large model binaries and checkpoints (can be mounted via volume)
-artifacts/*.pt
-artifacts/*.pth
-artifacts/*.ckpt
+# Artifacts: image must ship the classifier checkpoints + CLIP cache for ECS
+# (no volume mount there). Exclude training copies and local checkpoints.
+artifacts/models
+artifacts/ingestion
+artifacts/storage
 artifacts/*.checkpoint
-artifacts/**/*.pt
-artifacts/**/*.pth
-artifacts/**/*.ckpt
-artifacts/**/*.checkpoint
-!artifacts/.gitkeep
+notebooks

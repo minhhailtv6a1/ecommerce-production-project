@@ -31,6 +31,7 @@ def test_database_kwargs_preserve_separate_connection_fields() -> None:
         "password": "database-secret",
         "sslmode": "require",
         "connect_timeout": 10,
+        "prepare_threshold": None,
     }
 
 

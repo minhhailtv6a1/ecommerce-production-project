@@ -7,7 +7,10 @@
 Thumbs.db
 desktop.ini
 
-# Office temporary lock files
+# Temporary files, editor backups and Office locks
+*.tmp
+*.temp
+*~
 ~$*
 
 # IDEs & Editors
@@ -67,3 +70,18 @@ artifacts/*
 
 # Local reports, slides, and working outputs (kept locally, not pushed)
 output/
+
+# AWS deployment local config (real keys); keep only the example
+deploy/aws/aws.env
+*.pem
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json

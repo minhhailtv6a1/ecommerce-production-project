@@ -36,6 +36,9 @@ def database_connection_kwargs(config: Settings) -> dict[str, Any]:
         "password": config.supabase_db_password.get_secret_value(),
         "sslmode": config.supabase_db_ssl_mode,
         "connect_timeout": 10,
+        # Required for Supabase pooler transaction mode (port 6543): server-side
+        # prepared statements are not supported across pooled connections.
+        "prepare_threshold": None,
     }
 
 

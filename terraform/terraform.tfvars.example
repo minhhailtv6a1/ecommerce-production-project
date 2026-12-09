@@ -1,0 +1,42 @@
+# Copy this file to terraform/terraform.tfvars (git-ignored) and fill in real values.
+# NEVER commit terraform.tfvars to Git!
+
+aws_region  = "eu-west-1"
+aws_profile = "ecommerce"
+
+project_name = "ecommerce"
+image_tag    = "v1"
+
+# 4 backend + 2 frontend for 100-200 concurrent users; set to 0 when not testing to save cost
+backend_desired_count  = 4
+frontend_desired_count = 2
+
+# Optional: Custom domain + HTTPS via Route 53 & ACM (leave empty for HTTP-only)
+# domain_name         = "myshop.xyz"
+# root_domain_name    = ""       # only set if domain_name is a subdomain like "shop.myshop.xyz"
+# create_route53_zone = true     # set false if you bought the domain directly on Route 53
+
+# Supabase (copy from backend/.env; use port 6543 Transaction pooler for ECS)
+supabase_db_host               = "aws-0-eu-west-1.pooler.supabase.com"
+supabase_db_port               = 6543
+supabase_db_name               = "postgres"
+supabase_db_user               = "postgres.<your-project-ref>"
+supabase_db_ssl_mode           = "require"
+supabase_url                   = "https://<your-project-ref>.supabase.co"
+supabase_storage_bucket        = "product-images-bucket"
+supabase_storage_bucket_public = false
+
+# Pinecone (copy from backend/.env)
+pinecone_index_name   = "<your-pinecone-index>"
+pinecone_namespace    = "<your-pinecone-namespace>"
+pinecone_vector_field = "image_vector"
+pinecone_dimension    = 512
+pinecone_metric       = "cosine"
+pinecone_cloud        = "aws"
+pinecone_region       = "us-east-1"
+
+# Secrets (stored securely in AWS Secrets Manager)
+supabase_db_password = "<replace-with-supabase-db-password>"
+supabase_secret_key  = "<replace-with-sb_secret_...>"
+pinecone_api_key     = "<replace-with-pinecone-api-key>"
+jwt_secret           = "<replace-with-64-hex-random-jwt-secret>"
